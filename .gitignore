@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local SQLite databases (test accounts and orders)
+*.db
+
+# Secrets: never commit (D19). Real keys go in HF Space / Vercel settings.
+.env
+
+# Node (frontend, later)
+node_modules/
+dist/
+
+# Private working notes, not part of the submission
+role.txt
+instructions.txt
