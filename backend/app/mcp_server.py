@@ -252,6 +252,6 @@ def build_mcp_app():
     return mcp.streamable_http_app(
         stateless_http=True,
         json_response=True,
-        host="0.0.0.0",  # deployed behind HF/Vercel proxies: no localhost-only host check
+        host="0.0.0.0",  # deployed behind a hosting proxy: no localhost-only host check
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     )

@@ -1,9 +1,9 @@
 """App settings, read from environment variables (or a .env file).
 
-Every business number we agreed on lives here, so it is easy to find,
-explain and change. The D-numbers point to DECISIONS.md.
+Every business number lives here, so it is easy to find, explain and change. The D-numbers point to DECISIONS.md.
 """
 
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -41,8 +41,8 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     # Comma-separated extra CORS origins.
     cors_origins: str = ""
-    # Genie talks to our own MCP server over HTTP (D24). Inside the container that is localhost.
-    mcp_internal_url: str = "http://127.0.0.1:8000/mcp"
+    # Genie talks to our own MCP server over HTTP (D24), on localhost. Hosts such as Render set PORT; locally 8000.
+    mcp_internal_url: str = f"http://127.0.0.1:{os.environ.get('PORT', '8000')}/mcp"
     session_token_days: int = 30
     eval_token_rate_per_minute: int = 30
 

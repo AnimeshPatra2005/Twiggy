@@ -131,13 +131,13 @@ Before every order, one message shows the items, total, delivery address, ETA an
 - **Voice:** Gradium for both speech-to-text and text-to-speech. Browser built-in speech as a silent fallback. Gradium's API was verified against its docs before building (D31).
 
 **D19. Hosting (free tiers only).**
-- Frontend on **Vercel**. Backend on a **Hugging Face Docker Space**.
-- The Space sleeps when idle, so use a scheduled keep-alive ping during judging.
-- API keys go in Space / Vercel secrets, never in the (public) repo.
+- Frontend on **Vercel**. Backend on a **Render free web service**, built from `backend/Dockerfile` (512 MB RAM, 750 free hours a month; the backend peaks at about 140 MB). Hugging Face Docker Spaces now require billing, so they were ruled out.
+- The free service spins down after 15 idle minutes, so a scheduled GitHub Action pings `/health` every 10 minutes.
+- API keys go in Render / Vercel environment settings, never in the (public) repo.
 
 **D20. Data storage.**
 - **Catalogue** (120 restaurants, 3,000 dishes): the JSON files, loaded into memory at startup. It's read-only, and searching it in memory is fast.
-- **User data** in **Supabase Postgres**: users, profiles, carts, orders, confirmation ids, order history, group carts. It must survive restarts (the HF disk is wiped) and handle many users writing at once.
+- **User data** in **Supabase Postgres**: users, profiles, carts, orders, confirmation ids, order history, group carts. It must survive restarts (the host's disk is wiped) and handle many users writing at once.
 - Only Supabase's database is used. Login is our own.
 
 **D21. Scope.**
@@ -175,7 +175,7 @@ Genie is a genuine MCP client of our server, so it uses exactly the tools, schem
 5. Genie shows descriptions to the model fenced as `untrusted_description: <<…>>`, and the system prompt says to treat them as data.
 
 **D27. MCP runs stateless with JSON responses.**
-A free Hugging Face container sleeps and restarts. Stateless MCP has no server-side session to lose, so a judge's client never hits "session not found". **Trade-off:** MCP *elicitation* (the server asking the user directly) needs a stateful session, so it was dropped from D11. The `confirm_high_value` second step plus Genie's gate cover the requirement.
+A free container spins down and restarts. Stateless MCP has no server-side session to lose, so a judge's client never hits "session not found". **Trade-off:** MCP *elicitation* (the server asking the user directly) needs a stateful session, so it was dropped from D11. The `confirm_high_value` second step plus Genie's gate cover the requirement.
 
 **D28. Order-status simulator derives status from elapsed time.**
 - Schedule: ACCEPTED at 1 min, PREPARING at 2 min, OUT_FOR_DELIVERY when the slowest dish is ready, DELIVERED at the ETA.

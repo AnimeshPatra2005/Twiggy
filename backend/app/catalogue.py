@@ -1,6 +1,6 @@
 """The read-only catalogue: 120 restaurants and 3,000 dishes, loaded from JSON into memory (D20).
 
-Also holds the geography we agreed on:
+Also holds the delivery geography:
 - each city's default address = midpoint of its restaurants (D5)
 - 3-5 preset neighbourhoods per city for the profile dropdown (D5)
 - straight-line distance, the 10 km delivery radius (D6) and the ETA formula (D7)

@@ -11,7 +11,7 @@ flowchart LR
       CD[Claude Desktop / Cursor /<br/>MCP Inspector / judges' tests]
       UI[Genie web app<br/>React on Vercel]
     end
-    subgraph Backend["FastAPI backend (Hugging Face Docker Space)"]
+    subgraph Backend["FastAPI backend (Render, Docker)"]
       MCP["/mcp<br/>MCP server<br/>(Streamable HTTP, bearer auth)"]
       REST["/api/*<br/>REST API"]
       AG["/api/chat<br/>Genie agent loop"]
@@ -187,7 +187,7 @@ scripted user, and judges from the orders actually stored (D29). See README for 
 | Part | Where | Notes |
 |---|---|---|
 | Frontend | Vercel | `frontend/`, env `VITE_API_URL`; `vercel.json` rewrites routes to the SPA |
-| Backend + MCP | Hugging Face Docker Space | `backend/Dockerfile`, port 7860, one worker; secrets in Space settings |
+| Backend + MCP | Render free web service | `backend/Dockerfile`, port from `$PORT`, one worker; keys in Render environment settings |
 | Database | Supabase | `DATABASE_URL` (session pooler) |
 | Keep-awake | GitHub Actions | `.github/workflows/keepalive.yml` pings `/health` every 30 min |
 | CI | GitHub Actions | backend tests + frontend build on every push |
