@@ -33,11 +33,10 @@ export default function AuthPage({ profile, onAuthed }: { profile: Profile; onAu
   };
 
   return (
-    <div className="auth-wrap">
-      <div className="card auth-card">
-        <div className="brand big">
-          <span className="logo">T</span> Twiggy <span className="genie-badge">Genie</span>
-        </div>
+    <div className="glass-page">
+      <Link to="/" className="glass-mark">TWIGGY</Link>
+      <div className="glass-card auth-card">
+        <h2>{canSave ? "Save your account" : "Log in"}</h2>
         <p className="muted">
           {canSave
             ? `You're using Twiggy as ${profile.name}. No account is needed. Save one only if you want to come back to it from another browser.`
@@ -66,7 +65,7 @@ export default function AuthPage({ profile, onAuthed }: { profile: Profile; onAu
             {busy ? "…" : mode === "save" ? "Save account (keeps your cart and orders)" : "Log in"}
           </button>
         </form>
-        <Link to={profile.onboarded ? "/" : "/profile"} className="link">Continue {canSave ? "as guest" : ""}</Link>
+        <Link to={profile.onboarded ? "/app" : "/profile"} className="link">Continue {canSave ? "as guest" : ""}</Link>
       </div>
     </div>
   );

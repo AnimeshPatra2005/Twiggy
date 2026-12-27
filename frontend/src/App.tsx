@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { api, getToken, setToken, type Profile } from "./api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { api, API_URL, getToken, setToken, type Profile } from "./api";
+import DishBackdrop from "./components/DishBackdrop";
 import AuthPage from "./pages/AuthPage";
 import GroupPage from "./pages/GroupPage";
 import Home from "./pages/Home";
+import Landing from "./pages/Landing";
 import ProfilePage from "./pages/ProfilePage";
 
 type TokenRes = { token: string; user: Profile };
@@ -22,14 +24,17 @@ function startGuest(): Promise<Profile> {
   return guestStart;
 }
 
+/** Pages drawn over the dish slideshow. The chat and group pages have their own solid background. */
+const OVER_SLIDESHOW = ["/", "/profile", "/login"];
+
 export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const started = useRef(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const loadMe = useCallback(async () => {
-    setLoading(true);
     setError("");
     try {
       if (getToken()) {
@@ -43,19 +48,21 @@ export default function App() {
       setProfile(await startGuest());
     } catch (e: any) {
       setError(e?.message || "Can't reach the Twiggy backend.");
-    } finally {
-      setLoading(false);
     }
   }, []);
 
+  // The landing page needs no account, so a guest is only created once the visitor goes further.
   useEffect(() => {
-    loadMe();
-  }, [loadMe]);
+    if (pathname !== "/" && !started.current) {
+      started.current = true;
+      loadMe();
+    }
+  }, [pathname, loadMe]);
 
   const onAuthed = (res: TokenRes) => {
     setToken(res.token);
     setProfile(res.user);
-    navigate(res.user.onboarded ? "/" : "/profile");
+    navigate(res.user.onboarded ? "/app" : "/profile");
   };
 
   /** Logging out ends this session; the next visit starts as a new guest. */
@@ -71,29 +78,47 @@ export default function App() {
     navigate("/profile");
   };
 
-  if (loading) return <div className="center muted">Loading…</div>;
-  if (error || !profile)
+  /** Renders a page once the profile is known; until then a status card over the slideshow. */
+  const withProfile = (page: (p: Profile) => React.ReactElement) => {
+    if (profile) return page(profile);
     return (
-      <div className="center stack">
-        <div className="error">{error || "Something went wrong."}</div>
-        <p className="muted">Is the backend running on {import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}?</p>
-        <button className="primary" onClick={loadMe}>Try again</button>
+      <div className="glass-page">
+        <div className="glass-card glass-status stack">
+          {error ? (
+            <>
+              <div className="error">{error}</div>
+              <p className="muted">Is the backend running on {API_URL}?</p>
+              <button className="primary" onClick={loadMe}>Try again</button>
+            </>
+          ) : (
+            <>
+              <h2>Getting Twiggy ready</h2>
+              <p className="muted">The first visit can take up to a minute while the server starts.</p>
+            </>
+          )}
+        </div>
       </div>
     );
+  };
 
   return (
     <Routes>
-      <Route path="/group/:code" element={<GroupPage profile={profile} />} />
-      <Route path="/login" element={<AuthPage profile={profile} onAuthed={onAuthed} />} />
-      <Route
-        path="/profile"
-        element={<ProfilePage profile={profile} onSaved={(p) => { setProfile(p); navigate("/"); }} />}
-      />
-      <Route
-        path="/"
-        element={!profile.onboarded ? <Navigate to="/profile" /> : <Home profile={profile} onLogout={logout} />}
-      />
-      <Route path="*" element={<Navigate to="/" />} />
+      <Route element={<DishBackdrop show={OVER_SLIDESHOW.includes(pathname) || !profile} />}>
+        <Route path="/" element={<Landing />} />
+        <Route
+          path="/profile"
+          element={withProfile((p) => (
+            <ProfilePage profile={p} onSaved={(saved) => { setProfile(saved); navigate("/app"); }} />
+          ))}
+        />
+        <Route path="/login" element={withProfile((p) => <AuthPage profile={p} onAuthed={onAuthed} />)} />
+        <Route
+          path="/app"
+          element={withProfile((p) => (!p.onboarded ? <Navigate to="/profile" replace /> : <Home profile={p} onLogout={logout} />))}
+        />
+        <Route path="/group/:code" element={withProfile((p) => <GroupPage profile={p} />)} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
     </Routes>
   );
 }

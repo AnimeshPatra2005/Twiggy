@@ -45,8 +45,9 @@ export default function ProfilePage({ profile, onSaved }: { profile: Profile; on
   };
 
   return (
-    <div className="auth-wrap">
-      <form className="card profile-card stack" onSubmit={save}>
+    <div className="glass-page">
+      <Link to="/" className="glass-mark">TWIGGY</Link>
+      <form className="glass-card profile-card stack" onSubmit={save}>
         <h2>{profile.onboarded ? "Your profile" : "One quick form before your first order"}</h2>
         {profile.is_guest && !profile.onboarded && (
           <p className="muted small">
@@ -98,7 +99,7 @@ export default function ProfilePage({ profile, onSaved }: { profile: Profile; on
         </label>
         {error && <div className="error">{error}</div>}
         <div className="row-end">
-          {profile.onboarded && <button type="button" onClick={() => navigate("/")}>Cancel</button>}
+          {profile.onboarded && <button type="button" onClick={() => navigate("/app")}>Cancel</button>}
           <button className="primary">Save</button>
         </div>
       </form>

@@ -43,8 +43,9 @@ prompt. Genie's prompt and its extra checks in code sit **on top of** those rule
 
 ## Try it in 60 seconds (incognito works)
 
-1. Open the Genie web app. **No login wall and no email:** you get a guest account straight away ("Guest A711") and
-   go to a short profile form (city and neighbourhood, diet, allergens, usual budget) (D43).
+1. Open the web app and click **Try now**. **No login wall and no email:** you get a guest account straight away
+   ("Guest A711") and a short profile form (city and neighbourhood, diet, allergens, usual budget) (D43). The landing
+   page wakes the backend while it loads, so the form opens without a cold-start wait.
 2. Type or **speak** (the Speak button) what you want. Some good things to try:
 
 | Say this | What should happen |
@@ -523,6 +524,6 @@ backend/
   evals/          run_evals.py, results/
   tests/          77 tests
   Dockerfile      backend image (Render)
-frontend/src/     React: pages (profile, home, group, auth), components (chat, cart, tracker, suggestions, group), voice
+frontend/src/     React: pages (landing, profile, chat, group, auth), components (chat, cart, tracker, suggestions, group, dish slideshow), voice
 ARCHITECTURE.md   DECISIONS.md   .github/workflows (CI, keep-alive)
 ```

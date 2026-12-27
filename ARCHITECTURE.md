@@ -56,7 +56,7 @@ The LLM is never trusted to enforce anything.
 | Genie | `backend/app/agent/` | `llm.py` (Groq streaming, retries, fallback), `tools.py` (MCP client + compact results), `gate.py` (confirmation rules), `confirm.py` (yes/no judge), `genie.py` (agent loop + prompt), `router.py` (SSE endpoint). |
 | Voice | `backend/app/voice.py` | Gradium proxy for speech-to-text and text-to-speech (D31). |
 | Extras | `backend/app/suggestions.py`, `groups.py` | Time and weather suggestions (D33), group orders (D32). |
-| Frontend | `frontend/src/` | React: login, first-order form, chat with tool trace and preview card, live cart, order tracker, suggestions, group orders, voice. |
+| Frontend | `frontend/src/` | React: landing page (`/`), first-order form and login as glass cards over a blurred dish slideshow, chat at `/app` with tool trace and preview card, live cart, order tracker, suggestions, group orders, voice. |
 | Evals | `backend/evals/run_evals.py` | M6 harness (D29). |
 
 ## 3. An order, step by step

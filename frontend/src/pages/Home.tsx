@@ -25,7 +25,7 @@ export default function Home({ profile, onLogout }: { profile: Profile; onLogout
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand"><span className="logo">T</span> Twiggy <span className="genie-badge">Genie</span></div>
+        <Link to="/" className="brand brand-link"><span className="logo">T</span> Twiggy <span className="genie-badge">Genie</span></Link>
         <div className="profile-pill">
           <span>Delivering to {profile.address_label}, {profile.city}</span>
           <span className="sep">·</span>
