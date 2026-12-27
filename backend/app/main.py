@@ -5,12 +5,13 @@ from __future__ import annotations
 import contextlib
 
 from fastapi import FastAPI
+from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api import router as api_router
 from .catalogue import get_catalogue
 from .config import settings
-from .db import init_db
+from .db import engine, init_db
 from .mcp_server import build_mcp_app, mcp
 
 mcp_app = build_mcp_app()
@@ -39,9 +40,17 @@ app.add_middleware(
 
 
 @app.get("/health")
-def health() -> dict:
-    """Lets us (and the keep-alive ping, D19) check the server is up."""
-    return {"status": "ok"}
+def health(deep: bool = False) -> dict:
+    """Server check for the host and the keep-alive ping (D19). `?deep=1` also runs one tiny query, so the ping keeps
+    the free Supabase project active (it pauses after a week without database activity)."""
+    if not deep:
+        return {"status": "ok"}
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("select 1"))
+        return {"status": "ok", "database": "ok"}
+    except Exception:
+        return {"status": "degraded", "database": "unreachable"}
 
 
 app.include_router(api_router)
