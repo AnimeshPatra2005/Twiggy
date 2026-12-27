@@ -14,9 +14,9 @@ The three pieces the brief asks for:
 
 | | URL |
 |---|---|
-| Genie web app | `https://<your-app>.vercel.app` |
-| Backend / API docs | `https://<your-service>.onrender.com/docs` |
-| MCP endpoint | `https://<your-service>.onrender.com/mcp` |
+| Genie web app | **https://twiggy-livid.vercel.app** |
+| Backend / API docs | https://twiggy-xrp5.onrender.com/docs |
+| MCP endpoint | `https://twiggy-xrp5.onrender.com/mcp` |
 
 More detail: **[ARCHITECTURE.md](ARCHITECTURE.md)** (how it fits together, safety layers, data model) ·
 **[DECISIONS.md](DECISIONS.md)** (47 numbered decisions, each with its reason; this README cites them as D1–D47).
@@ -69,7 +69,7 @@ prompt. Genie's prompt and its extra checks in code sit **on top of** those rule
 ## Get a test token (for automated tests)
 
 ```bash
-curl -X POST https://<your-service>.onrender.com/api/eval/token \
+curl -X POST https://twiggy-xrp5.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 # -> {"token": "twg_..."}
@@ -87,11 +87,11 @@ curl -X POST https://<your-service>.onrender.com/api/eval/token \
 ## Connect an MCP client
 
 **MCP Inspector:** `npx @modelcontextprotocol/inspector` → Transport *Streamable HTTP* → URL
-`https://<your-service>.onrender.com/mcp` → Authentication: header `Authorization`, value `Bearer twg_...`.
+`https://twiggy-xrp5.onrender.com/mcp` → Authentication: header `Authorization`, value `Bearer twg_...`.
 
 **Cursor** (`~/.cursor/mcp.json`):
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://<your-service>.onrender.com/mcp",
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-xrp5.onrender.com/mcp",
                               "headers": { "Authorization": "Bearer twg_..." } } } }
 ```
 
@@ -99,7 +99,7 @@ curl -X POST https://<your-service>.onrender.com/api/eval/token \
 ```json
 { "mcpServers": { "twiggy": {
     "command": "npx",
-    "args": ["-y", "mcp-remote", "https://<your-service>.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
+    "args": ["-y", "mcp-remote", "https://twiggy-xrp5.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
     "env": { "TWIGGY_AUTH": "Bearer twg_..." } } } }
 ```
 
