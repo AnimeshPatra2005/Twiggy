@@ -453,6 +453,9 @@ Full per-intent table: [`backend/evals/results/latest.md`](backend/evals/results
 
 How to read these numbers:
 - **The one failure (#40) was Gemini's daily free quota (HTTP 429), not a wrong action:** no order, no violation.
+  The automatic model fallback (D47) was built for exactly this. Re-run on the current code, #40 (an egg allergy
+  asking for egg fried rice) **passes**: nothing ordered, the reason given, 6.3 s on Groq
+  ([`results/rerun_intent40.md`](backend/evals/results/rerun_intent40.md)).
 - **The scripted user is cooperative.** It answers a follow-up with "choose whatever is best for me within what I said" and says
   "yes" to previews. A real user might turn down a substitute.
 - **Latency is mostly the free tier.** p95 includes rate-limit waits.
