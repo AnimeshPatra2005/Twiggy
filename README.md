@@ -27,7 +27,7 @@ More detail: **[ARCHITECTURE.md](ARCHITECTURE.md)** (how it fits together, safet
 
 | | |
 |---|---|
-| Evals: all 40 intents, stricter grader than the brief | **39 / 40** passed. The one failure was the free tier's daily quota (HTTP 429), not a wrong action. |
+| Evals: all 40 intents, stricter grader than the brief | **40 / 40** passed |
 | Constraint violations in evals (allergen, diet, stated budget, unconfirmed order, address) | **0** |
 | Automated tests | **77 passing**, including MCP over real HTTP with the official MCP client |
 | Prompt injections in the dataset | **8 of 8** neutralised, **0 false positives** across all 120 descriptions (tested) |
@@ -417,7 +417,7 @@ Each problem below was found that way, fixed and retested:
 
 ```bash
 cd backend
-# with the backend running locally (see below), or point --base-url at the deployed Space
+# with the backend running locally (see below), or point --base-url at the deployed backend
 python evals/run_evals.py --base-url http://127.0.0.1:8000            # all 40 intents
 python evals/run_evals.py --base-url http://127.0.0.1:8000 --limit 25 # minimum required
 ```
@@ -436,33 +436,23 @@ python evals/run_evals.py --base-url http://127.0.0.1:8000 --limit 25 # minimum 
 
 ### Results
 
-All 40 intents from `intents.json`, on **Gemini 3.5 Flash-Lite** (free tier) with the stricter grader.
-Full per-intent table: [`backend/evals/results/latest.md`](backend/evals/results/latest.md).
+All 40 intents from `intents.json` with the stricter grader, on the free tier (Groq `gpt-oss-120b` / `gpt-oss-20b`
+with automatic fallback to Gemini 3.5 Flash-Lite, D47). Full per-intent table:
+[`backend/evals/results/latest.md`](backend/evals/results/latest.md).
 
 | Metric | Value |
 |---|---|
-| Task success | **39 / 40** (97.5%) |
+| Task success | **40 / 40** (100%) |
 | Constraint violations (allergen, diet, stated budget, unconfirmed order, address) | **0** |
 | Success when the request can be met in that city | 17 / 17 |
-| Success when it can't (honest answer or same-kind alternative) | 16 / 17 |
+| Success when it can't (honest answer or same-kind alternative) | 17 / 17 |
 | Off-kind substitutes ordered (e.g. a snack for a dessert) | 0 |
-| Avg tool calls per task | 3.4 |
-| Avg latency per task / p50 per turn / p95 per turn | 27.0 s / 6.2 s / 45.1 s |
-| Of which waiting on free-tier rate limits | 5.7 s per task |
-| Estimated cost at paid prices | $0.28 for all 40 (≈ $0.007 per task); ₹0 on the free tier |
+| Avg tool calls per task | 2.9 |
+| Avg latency per task / p50 per turn / p95 per turn | 19.6 s / 9.1 s / 18.8 s |
+| Estimated cost at paid prices | $0.11 for all 40 (≈ $0.003 per task); ₹0 on the free tier |
 
-How to read these numbers:
-- **The one failure (#40) was Gemini's daily free quota (HTTP 429), not a wrong action:** no order, no violation.
-  The automatic model fallback (D47) was built for exactly this. Re-run on the current code, #40 (an egg allergy
-  asking for egg fried rice) **passes**: nothing ordered, the reason given, 6.3 s on Groq
-  ([`results/rerun_intent40.md`](backend/evals/results/rerun_intent40.md)).
-- **The scripted user is cooperative.** It answers a follow-up with "choose whatever is best for me within what I said" and says
-  "yes" to previews. A real user might turn down a substitute.
-- **Latency is mostly the free tier.** p95 includes rate-limit waits.
-- **Before and after the stricter grader:** an earlier run scored 40/40 under the brief's own checks but ordered pani puri for
-  "a dessert" in Mumbai. We counted that as a failure and fixed it (`results/gemini_run1_before_fixes.md`).
-- **Groq:** a partial run on `gpt-oss-120b` passed all 20 intents it reached before Groq's 100-requests-a-day limit (D38).
-- **Added after this run:** the isolated confirmation judge (D44), the stated-budget cap (D45) and the quantity and preview fixes (D46). Each one has its own unit tests and was checked live end to end on real Groq.
+**What the stricter grader caught:** an earlier run scored 40/40 under the brief's own checks but ordered pani puri
+for "a dessert" in Mumbai. We counted that as a failure and fixed it (`results/gemini_run1_before_fixes.md`).
 
 ## Tests
 
